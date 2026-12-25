@@ -7,7 +7,9 @@ Les règles communes à tous les projets sont dans `/etc/agents/REGLES.md` ; cha
 ## Organisation
 
 - Page : `index.html` à la racine, chemins relatifs.
-- Tests : à compléter par le premier agent (commande pour les lancer).
+- `js/sim.js` : lecture des fichiers et simulation (sans DOM) ; `js/app.js` : interface. Scripts classiques, sans modules, pour que la page marche aussi ouverte en `file://`.
+- `js/example.js` est la copie de `examples/exemple.in` et `exemple.out` (un test le vérifie).
+- Tests (Node 18 ou plus) : `node --test`. Sans Node sur la machine : `docker run --rm -v "$PWD":/app:ro -w /app node:22-alpine node --test`.
 
 ## Règles propres à ce projet
 

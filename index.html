@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loon - visualiseur de solutions (Hash Code 2015)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Loon <span>visualiseur de solutions, finale du Hash Code 2015</span></h1>
+    <div class="loaders">
+      <label class="drop" id="drop-problem">
+        <strong>Fichier d'entr&eacute;e</strong>
+        <span id="name-problem">choisir ou d&eacute;poser</span>
+        <input type="file" id="file-problem">
+      </label>
+      <label class="drop" id="drop-solution">
+        <strong>Fichier de solution</strong>
+        <span id="name-solution">choisir ou d&eacute;poser</span>
+        <input type="file" id="file-solution">
+      </label>
+      <button type="button" id="load-example">Charger l'exemple</button>
+    </div>
+    <p id="message" role="alert" hidden></p>
+  </header>
+
+  <main id="viewer" hidden>
+    <div class="controls">
+      <button type="button" id="first" title="D&eacute;but (Origine)">&#9198;&#xFE0E;</button>
+      <button type="button" id="prev" title="Tour pr&eacute;c&eacute;dent (fl&egrave;che gauche)">&#9664;&#xFE0E;</button>
+      <button type="button" id="play" title="Lecture ou pause (espace)">Lecture</button>
+      <button type="button" id="next" title="Tour suivant (fl&egrave;che droite)">&#9654;&#xFE0E;</button>
+      <button type="button" id="last" title="Fin (Fin)">&#9197;&#xFE0E;</button>
+      <input type="range" id="slider" min="0" value="0" aria-label="Tour">
+      <output id="turn"></output>
+      <label>Vitesse
+        <select id="speed">
+          <option value="2">2 tours/s</option>
+          <option value="8" selected>8 tours/s</option>
+          <option value="25">25 tours/s</option>
+          <option value="60">60 tours/s</option>
+        </select>
+      </label>
+      <label>Zoom
+        <select id="zoom">
+          <option value="1" selected>ajust&eacute;</option>
+          <option value="2">x2</option>
+          <option value="4">x4</option>
+        </select>
+      </label>
+    </div>
+
+    <dl class="stats">
+      <div><dt>Cibles couvertes &agrave; ce tour</dt><dd id="covered"></dd></div>
+      <div><dt>Score cumul&eacute;</dt><dd id="score"></dd></div>
+      <div><dt>Score final</dt><dd id="final"></dd></div>
+      <div><dt>Ballons en vol / au sol / perdus</dt><dd id="fleet"></dd></div>
+      <div><dt>Verdict</dt><dd id="verdict"></dd></div>
+    </dl>
+
+    <div class="map"><canvas id="map" aria-label="Grille"></canvas></div>
+    <p id="hover">Survoler la grille pour le d&eacute;tail d'une case.</p>
+    <ul class="legend">
+      <li><i class="target"></i>cible non couverte</li>
+      <li><i class="hit"></i>cible couverte</li>
+      <li><i class="area"></i>zone couverte hors cible</li>
+      <li><i class="start"></i>d&eacute;part</li>
+      <li id="altitudes"></li>
+    </ul>
+
+    <div class="panels">
+      <section>
+        <h2>Probl&egrave;mes</h2>
+        <p id="issue-summary"></p>
+        <ol id="issues"></ol>
+      </section>
+      <section>
+        <h2>Ballons</h2>
+        <div class="table">
+          <table>
+            <thead><tr><th>Ballon</th><th>Altitude</th><th>Case [r, c]</th><th>&Eacute;tat</th></tr></thead>
+            <tbody id="balloons"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/sim.js"></script>
+  <script src="js/example.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
