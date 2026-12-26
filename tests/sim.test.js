@@ -101,3 +101,13 @@ test('js/example.js est la copie des fichiers d\'exemple', () => {
   assert.strictEqual(global.window.LOON_EXAMPLE.solution, example('exemple.out'));
   delete global.window;
 });
+
+test('js/official.js est la copie de data/final_round.in, lisible', () => {
+  global.window = {};
+  require('../js/official.js');
+  const text = global.window.LOON_OFFICIAL;
+  delete global.window;
+  assert.strictEqual(text, fs.readFileSync(path.join(__dirname, '..', 'data', 'final_round.in'), 'utf8'));
+  const p = Sim.parseProblem(text);
+  assert.deepStrictEqual([p.R, p.C, p.A, p.B, p.T, p.V], [75, 300, 8, 53, 400, 7]);
+});

@@ -64,6 +64,10 @@
     if (text === null) text = new Array(p.T + 1).join(new Array(p.B).fill(0).join(' ') + '\n');
     state.result = Sim.simulate(p, text);
     $('viewer').hidden = false;
+    // Tant qu'aucune solution n'est chargee, la page ne montre aucun ballon.
+    document.querySelectorAll('.needs-solution').forEach(function (el) {
+      el.hidden = state.solutionText === null;
+    });
     $('slider').max = p.T;
     buildBalloonTable();
     buildIssues();
@@ -121,6 +125,16 @@
     var kind = zone && files.length === 1 ? zone.id.replace('drop-', '') : null;
     readFiles(files, kind);
   });
+
+  function loadOfficial() {
+    state.solutionText = null;
+    $('name-solution').textContent = 'choisir ou d\u00e9poser';
+    setProblem(window.LOON_OFFICIAL, 'final_round.in (officiel)');
+  }
+
+  $('load-official').addEventListener('click', loadOfficial);
+  // Le lien direct ne telecharge pas en file:// : on passe par une copie en memoire.
+  $('dl-problem').href = URL.createObjectURL(new Blob([window.LOON_OFFICIAL], { type: 'text/plain' }));
 
   $('load-example').addEventListener('click', function () {
     state.solutionText = null;
@@ -458,4 +472,6 @@
     };
     if (actions[e.key]) { e.preventDefault(); actions[e.key](); }
   });
+
+  loadOfficial();
 })();

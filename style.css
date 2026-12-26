@@ -48,3 +48,6 @@ th { position: sticky; top: 0; background: var(--card); }
 tbody tr { cursor: pointer; }
 tr.selected { background: #dbe8fc; }
 tr.lost { color: var(--error); }
+.downloads { margin: .6rem 0 0; }
+#guide { max-width: 50rem; margin-top: 2rem; }
+#guide h2 { margin-top: 1.2rem; }

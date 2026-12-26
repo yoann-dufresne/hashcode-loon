@@ -13,7 +13,7 @@
     <div class="loaders">
       <label class="drop" id="drop-problem">
         <strong>Fichier d'entr&eacute;e</strong>
-        <span id="name-problem">choisir ou d&eacute;poser</span>
+        <span id="name-problem">changer : choisir ou d&eacute;poser</span>
         <input type="file" id="file-problem">
       </label>
       <label class="drop" id="drop-solution">
@@ -21,8 +21,14 @@
         <span id="name-solution">choisir ou d&eacute;poser</span>
         <input type="file" id="file-solution">
       </label>
-      <button type="button" id="load-example">Charger l'exemple</button>
+      <button type="button" id="load-official">Instance officielle 2015</button>
+      <button type="button" id="load-example">Petite d&eacute;monstration</button>
     </div>
+    <p class="downloads">T&eacute;l&eacute;charger :
+      <a id="dl-problem" href="data/final_round.in" download="final_round.in">fichier d'entr&eacute;e officiel</a> (811 Ko),
+      <a href="data/final_round_en.pdf" download="hashcode2015_loon.pdf">&eacute;nonc&eacute; du probl&egrave;me</a> (PDF en anglais, 1 Mo).
+      <a href="#guide">Comprendre le probl&egrave;me</a>
+    </p>
     <p id="message" role="alert" hidden></p>
   </header>
 
@@ -56,7 +62,7 @@
       <div><dt>Cibles couvertes &agrave; ce tour</dt><dd id="covered"></dd></div>
       <div><dt>Score cumul&eacute;</dt><dd id="score"></dd></div>
       <div><dt>Score final</dt><dd id="final"></dd></div>
-      <div><dt>Ballons en vol / au sol / perdus</dt><dd id="fleet"></dd></div>
+      <div class="needs-solution"><dt>Ballons en vol / au sol / perdus</dt><dd id="fleet"></dd></div>
       <div><dt>Verdict</dt><dd id="verdict"></dd></div>
     </dl>
 
@@ -67,7 +73,7 @@
       <li><i class="hit"></i>cible couverte</li>
       <li><i class="area"></i>zone couverte hors cible</li>
       <li><i class="start"></i>d&eacute;part</li>
-      <li id="altitudes"></li>
+      <li id="altitudes" class="needs-solution"></li>
     </ul>
 
     <div class="panels">
@@ -76,7 +82,7 @@
         <p id="issue-summary"></p>
         <ol id="issues"></ol>
       </section>
-      <section>
+      <section class="needs-solution">
         <h2>Ballons</h2>
         <div class="table">
           <table>
@@ -88,8 +94,28 @@
     </div>
   </main>
 
+  <article id="guide">
+    <h2>Comprendre le probl&egrave;me</h2>
+    <p>En 2015, la finale du Google Hash Code s'inspirait du projet Loon : des ballons stratosph&eacute;riques qui apportent Internet. Un ballon ne se dirige pas. Il peut seulement monter ou descendre, et le vent, diff&eacute;rent &agrave; chaque altitude, l'emporte.</p>
+    <ul>
+      <li>La Terre est une grille. On sort par la droite et on revient par la gauche ; sortir par le haut ou le bas perd le ballon.</li>
+      <li>Tous les ballons partent du sol, sur la m&ecirc;me case. &Agrave; chaque tour, chacun monte d'une altitude, descend d'une ou reste, puis le vent le d&eacute;place. Une fois lanc&eacute;, il ne revient plus au sol.</li>
+      <li>Un ballon en vol couvre les cases proches de lui. &Agrave; la fin de chaque tour, chaque case cible couverte rapporte un point. Le but est d'en marquer le plus possible.</li>
+    </ul>
+    <p>L'instance officielle : grille de 75 sur 300, 8 altitudes, 53 ballons, 400 tours, rayon de couverture 7.</p>
+    <h2>Essayer sa solution</h2>
+    <p>Une solution est un fichier texte d'une ligne par tour. Chaque ligne contient un nombre par ballon, s&eacute;par&eacute; par une espace : <code>1</code> (monter), <code>0</code> (rester) ou <code>-1</code> (descendre). Pour l'instance officielle : 400 lignes de 53 nombres.</p>
+    <ol>
+      <li>T&eacute;l&eacute;charger le fichier d'entr&eacute;e et l'&eacute;nonc&eacute;, qui d&eacute;crit les deux formats en d&eacute;tail.</li>
+      <li>&Eacute;crire un programme qui lit le premier et produit une solution.</li>
+      <li>D&eacute;poser la solution sur cette page : les ballons apparaissent, avec le score et les erreurs &eacute;ventuelles. Rien n'est envoy&eacute; sur Internet.</li>
+    </ol>
+    <p><small>&Eacute;nonc&eacute; et fichier d'entr&eacute;e : Google, <a href="https://github.com/google/coding-competitions-archive">coding-competitions-archive</a>, <a href="data/LICENSE">licence Apache 2.0</a>. Cette page n'est pas un produit de Google.</small></p>
+  </article>
+
   <script src="js/sim.js"></script>
   <script src="js/example.js"></script>
+  <script src="js/official.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

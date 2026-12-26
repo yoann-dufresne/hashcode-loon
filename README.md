@@ -2,13 +2,19 @@
 
 Page web statique qui rejoue une solution du problème « Loon », finale du Google Hash Code 2015 : des ballons, des vents qui dépendent de l'altitude, des cases cibles à couvrir. Ce n'est pas un solveur.
 
-Énoncé : [final_round_en.pdf](https://a3nm.net/blog/google_hashcode_2015/final_round_en.pdf). C'est une copie de l'énoncé de Google, hébergée par un participant : l'adresse de Google ne le sert plus. Le fichier d'entrée officiel n'est pas fourni ici.
+En ligne : <https://yoann-dufresne.github.io/hashcode-loon/>
+
+La page affiche d'emblée l'instance officielle, sans ballon, et propose de la télécharger avec l'énoncé. Les ballons apparaissent quand une solution est chargée.
+
+## Documents de Google
+
+`data/final_round_en.pdf` (énoncé) et `data/final_round.in` (instance, nommée `hashcode_2015_final_round.txt` à la source) viennent de l'archive officielle [google/coding-competitions-archive](https://github.com/google/coding-competitions-archive/tree/main/hashcode), publiée sous licence Apache 2.0, copiée dans [data/LICENSE](data/LICENSE). Ils ne sont pas modifiés. La licence ne donne aucun droit sur les marques de Google.
 
 ## Usage
 
 Ouvrir `index.html` dans un navigateur récent : aucun serveur, aucune installation. Les fichiers restent sur l'ordinateur, rien n'est envoyé.
 
-1. Choisir ou déposer le **fichier d'entrée** du problème, puis le **fichier de solution**. Les deux peuvent être déposés ensemble, n'importe où sur la page. Le bouton « Charger l'exemple » charge un petit exemple fabriqué pour ce dépôt.
+1. Choisir ou déposer le **fichier de solution**. Pour changer d'instance, choisir ou déposer un autre **fichier d'entrée** ; « Instance officielle 2015 » y revient. Les deux fichiers peuvent être déposés ensemble, n'importe où sur la page. « Petite démonstration » charge un petit exemple fabriqué pour ce dépôt, avec sa solution.
 2. Animer : lecture et pause, pas à pas, curseur de temps, vitesse, zoom. Au clavier : espace, flèches gauche et droite, Origine, Fin.
 3. Survoler une case pour voir ses ballons et ses vents (12 premières altitudes). Cliquer sur un ballon, sur la carte ou dans le tableau, pour le suivre. Cliquer sur un problème pour aller au tour concerné.
 
@@ -47,6 +53,8 @@ index.html, style.css
 js/sim.js      lecture des fichiers et simulation
 js/app.js      interface et dessin
 js/example.js  copie des fichiers d'exemple
+js/official.js copie de data/final_round.in
+data/          énoncé et instance officiels de Google, leur licence
 examples/      exemple valide (un ballon s'y perd) et exemple invalide
 tests/         tests de la simulation
 ```
