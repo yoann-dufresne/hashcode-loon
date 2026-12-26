@@ -12,7 +12,10 @@
 
   var state = {
     problem: null, solutionText: null, result: null,
-    turn: 0, playing: false, selected: null, lastFrame: 0, cell: 0, hover: null
+    turn: 0, playing: false, selected: null, lastFrame: 0, cell: 0, hover: null,
+    wind: 0,          // altitude du calque des vents, 0 : masque
+    windRange: null,
+    windLayer: null   // image du calque, redessinee seulement si elle change
   };
 
   function altitudeColor(a) {
@@ -72,6 +75,7 @@
     buildBalloonTable();
     buildIssues();
     buildAltitudeLegend();
+    buildWindControls();
     resize();
     render();
   }
@@ -221,6 +225,92 @@
     if (A > 12) el.appendChild(document.createTextNode(' ... ' + A));
   }
 
+  /* --- Calque des vents --- */
+
+  var ARROW_SPACING = 12; // pixels au moins entre deux fleches
+
+  // Bleu (vent le plus faible de l'instance) vers rouge (le plus fort).
+  function windColor(t) {
+    return 'hsl(' + Math.round(240 * (1 - t)) + ', 85%, 42%)';
+  }
+
+  function buildWindControls() {
+    var p = state.problem, select = $('wind');
+    if (state.wind > p.A) state.wind = 0;
+    select.textContent = '';
+    for (var a = 0; a <= p.A; a++) {
+      select.add(new Option(a === 0 ? 'masqu\u00e9' : 'altitude ' + a, a));
+    }
+    select.value = state.wind;
+    state.windRange = Sim.windRange(p);
+    state.windLayer = null;
+    $('wind-min').textContent = state.windRange[0].toFixed(1);
+    $('wind-max').textContent = state.windRange[1].toFixed(1);
+    var stops = [0, 0.25, 0.5, 0.75, 1].map(windColor);
+    document.querySelector('#wind-legend .gradient').style.background =
+      'linear-gradient(to right, ' + stops.join(', ') + ')';
+  }
+
+  // Une fleche par bloc de step x step cases : le vent de la case centrale.
+  function buildWindLayer() {
+    var p = state.problem, s = state.cell, map = $('map');
+    var step = Math.max(1, Math.ceil(ARROW_SPACING / s));
+    var layer = document.createElement('canvas');
+    layer.width = map.width;
+    layer.height = map.height;
+    var ctx = layer.getContext('2d');
+    ctx.setTransform(map.width / (p.C * s), 0, 0, map.height / (p.R * s), 0, 0);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    var min = state.windRange[0], span = state.windRange[1] - min;
+    var BINS = 24, paths = [];
+    for (var i = 0; i < BINS; i++) paths.push(new Path2D());
+    var size = step * s;
+    for (var r0 = 0; r0 < p.R; r0 += step) {
+      for (var c0 = 0; c0 < p.C; c0 += step) {
+        var r = Math.min(p.R - 1, r0 + Math.floor(step / 2));
+        var c = Math.min(p.C - 1, c0 + Math.floor(step / 2));
+        var w = Sim.windAt(p, state.wind, r, c);
+        var speed = Math.sqrt(w[0] * w[0] + w[1] * w[1]);
+        var t = span > 0 ? (speed - min) / span : 0;
+        var path = paths[Math.round(t * (BINS - 1))];
+        var x = (c + 0.5) * s, y = (r + 0.5) * s;
+        if (speed === 0) { // pas de vent : un point
+          path.moveTo(x - 0.5, y);
+          path.lineTo(x + 0.5, y);
+          continue;
+        }
+        var ux = w[1] / speed, uy = w[0] / speed; // colonne -> x, rangee -> y
+        var half = size * (0.28 + 0.17 * t), head = size * 0.28;
+        var tx = x + ux * half, ty = y + uy * half;
+        path.moveTo(x - ux * half, y - uy * half);
+        path.lineTo(tx, ty);
+        path.moveTo(tx - head * (ux * 0.8 - uy * 0.6), ty - head * (uy * 0.8 + ux * 0.6));
+        path.lineTo(tx, ty);
+        path.lineTo(tx - head * (ux * 0.8 + uy * 0.6), ty - head * (uy * 0.8 - ux * 0.6));
+      }
+    }
+    var width = Math.max(1.2, Math.min(size * 0.11, 2.5));
+    paths.forEach(function (path, i) {
+      ctx.strokeStyle = windColor(i / (BINS - 1));
+      ctx.lineWidth = width;
+      ctx.stroke(path);
+    });
+    state.windLayer = layer;
+    $('wind-step').textContent = step === 1 ? '(une fl\u00e8che par case)' :
+      '(une fl\u00e8che pour ' + step + ' x ' + step + ' cases, zoomer pour le d\u00e9tail)';
+  }
+
+  function setWind(altitude) {
+    state.wind = altitude;
+    state.windLayer = null;
+    $('wind').value = altitude;
+    render();
+  }
+
+  $('wind').addEventListener('change', function () { setWind(Number($('wind').value)); });
+
   /* --- Dessin --- */
 
   function resize() {
@@ -237,6 +327,7 @@
     canvas.style.height = p.R * state.cell + 'px';
     canvas.width = Math.round(p.C * state.cell * ratio);
     canvas.height = Math.round(p.R * state.cell * ratio);
+    state.windLayer = null;
   }
 
   function balloonStatus(b) {
@@ -272,6 +363,8 @@
       flying.push(f);
       Sim.forEachCovered(p, res.offsets, f.r, f.c, function (r, c) { covered[r * p.C + c] = 1; });
     }
+    // Fond attenue sous le calque des vents, pour que les fleches ressortent.
+    ctx.globalAlpha = state.wind ? 0.35 : 1;
     for (var k = 0; k < covered.length; k++) {
       if (covered[k]) fill(Math.floor(k / p.C), k % p.C, COLORS.area);
     }
@@ -286,6 +379,14 @@
       for (var x = 0; x <= p.C; x++) { ctx.moveTo(x * s, 0); ctx.lineTo(x * s, p.R * s); }
       for (var y = 0; y <= p.R; y++) { ctx.moveTo(0, y * s); ctx.lineTo(p.C * s, y * s); }
       ctx.stroke();
+    }
+
+    ctx.globalAlpha = 1;
+
+    // Sous les ballons, qui restent au premier plan.
+    if (state.wind) {
+      if (!state.windLayer) buildWindLayer();
+      ctx.drawImage(state.windLayer, 0, 0, p.C * s, p.R * s);
     }
 
     ctx.strokeStyle = COLORS.ink;
@@ -337,6 +438,7 @@
     var p = state.problem, res = state.result;
     if (!p) return;
     var turn = state.turn;
+    $('wind-legend').hidden = !state.wind;
     var fleet = drawMap();
 
     $('slider').value = turn;
@@ -468,7 +570,8 @@
       ArrowLeft: function () { stop(); goTo(state.turn - 1); },
       ArrowRight: function () { stop(); goTo(state.turn + 1); },
       Home: function () { stop(); goTo(0); },
-      End: function () { stop(); goTo(state.problem.T); }
+      End: function () { stop(); goTo(state.problem.T); },
+      v: function () { setWind((state.wind + 1) % (state.problem.A + 1)); }
     };
     if (actions[e.key]) { e.preventDefault(); actions[e.key](); }
   });

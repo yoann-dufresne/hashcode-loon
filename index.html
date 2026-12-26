@@ -49,6 +49,9 @@
           <option value="60">60 tours/s</option>
         </select>
       </label>
+      <label title="Calque des vents (touche V)">Vent
+        <select id="wind"></select>
+      </label>
       <label>Zoom
         <select id="zoom">
           <option value="1" selected>ajust&eacute;</option>
@@ -65,6 +68,12 @@
       <div class="needs-solution"><dt>Ballons en vol / au sol / perdus</dt><dd id="fleet"></dd></div>
       <div><dt>Verdict</dt><dd id="verdict"></dd></div>
     </dl>
+
+    <p id="wind-legend" hidden>
+      Force du vent, en cases par tour :
+      <span id="wind-min"></span><i class="gradient"></i><span id="wind-max"></span>
+      <span id="wind-step"></span>
+    </p>
 
     <div class="map"><canvas id="map" aria-label="Grille"></canvas></div>
     <p id="hover">Survoler la grille pour le d&eacute;tail d'une case.</p>

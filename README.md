@@ -15,8 +15,9 @@ La page affiche d'emblée l'instance officielle, sans ballon, et propose de la t
 Ouvrir `index.html` dans un navigateur récent : aucun serveur, aucune installation. Les fichiers restent sur l'ordinateur, rien n'est envoyé.
 
 1. Choisir ou déposer le **fichier de solution**. Pour changer d'instance, choisir ou déposer un autre **fichier d'entrée** ; « Instance officielle 2015 » y revient. Les deux fichiers peuvent être déposés ensemble, n'importe où sur la page. « Petite démonstration » charge un petit exemple fabriqué pour ce dépôt, avec sa solution.
-2. Animer : lecture et pause, pas à pas, curseur de temps, vitesse, zoom. Au clavier : espace, flèches gauche et droite, Origine, Fin.
-3. Survoler une case pour voir ses ballons et ses vents (12 premières altitudes). Cliquer sur un ballon, sur la carte ou dans le tableau, pour le suivre. Cliquer sur un problème pour aller au tour concerné.
+2. Afficher les vents : la liste « Vent » (ou la touche V) ajoute un calque de flèches pour une altitude, ou le masque. La couleur va du bleu (vent le plus faible de l'instance) au rouge (le plus fort), sur la même échelle pour toutes les altitudes. En vue réduite, une flèche montre le vent de la case centrale d'un bloc ; zoomer pour en voir davantage.
+3. Animer : lecture et pause, pas à pas, curseur de temps, vitesse, zoom. Au clavier : espace, flèches gauche et droite, Origine, Fin.
+4. Survoler une case pour voir ses ballons et ses vents (12 premières altitudes). Cliquer sur un ballon, sur la carte ou dans le tableau, pour le suivre. Cliquer sur un problème pour aller au tour concerné.
 
 La carte a la case `[0, 0]` en haut à gauche. Le nombre et la couleur d'un ballon donnent son altitude ; `x3` signale trois ballons sur la même case.
 

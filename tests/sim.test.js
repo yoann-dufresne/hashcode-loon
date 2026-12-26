@@ -111,3 +111,8 @@ test('js/official.js est la copie de data/final_round.in, lisible', () => {
   const p = Sim.parseProblem(text);
   assert.deepStrictEqual([p.R, p.C, p.A, p.B, p.T, p.V], [75, 300, 8, 53, 400, 7]);
 });
+
+test('force du vent : minimum et maximum de toutes les altitudes', () => {
+  const p = Sim.parseProblem('1 2 2\n0 1 1 1\n0 0\n3 4 0 1\n0 0 -6 8\n');
+  assert.deepStrictEqual(Sim.windRange(p), [0, 10]);
+});

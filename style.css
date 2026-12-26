@@ -51,3 +51,6 @@ tr.lost { color: var(--error); }
 .downloads { margin: .6rem 0 0; }
 #guide { max-width: 50rem; margin-top: 2rem; }
 #guide h2 { margin-top: 1.2rem; }
+#wind-legend { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0 0 .5rem; font-size: .85rem; }
+#wind-legend .gradient { width: 12rem; height: .8em; border-radius: 4px; }
+#wind-step { color: var(--muted); }

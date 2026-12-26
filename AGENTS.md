@@ -16,7 +16,7 @@ Les règles communes à tous les projets sont dans `/etc/agents/REGLES.md` ; cha
 - Seulement le visualiseur : pas de solveur.
 - Yoann a demandé de fournir l'énoncé et l'instance officiels (tâche 16) : ils sont dans `data/`, tirés de `google/coding-competitions-archive` (Apache 2.0). Ne pas les modifier.
 - `js/official.js` est la copie de `data/final_round.in` (un test le vérifie).
-- En ligne sur GitHub Pages depuis `main` : toute fusion publie. Travailler sur une branche `agents/...`.
+- En ligne sur GitHub Pages depuis `main` : toute fusion publie. Travailler sur une branche `agents/...` ; pour publier, pousser sur `agents/en-ligne`, l'orchestrateur fusionne.
 
 ## Données d'essai (hors dépôt)
 

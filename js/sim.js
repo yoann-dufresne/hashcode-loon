@@ -101,6 +101,17 @@
     return [problem.wind[i], problem.wind[i + 1]];
   }
 
+  /* Plus petite et plus grande force du vent (cases par tour), toutes altitudes. */
+  function windRange(problem) {
+    var min = Infinity, max = 0, w = problem.wind;
+    for (var i = 0; i < w.length; i += 2) {
+      var v = Math.sqrt(w[i] * w[i] + w[i + 1] * w[i + 1]);
+      if (v < min) min = v;
+      if (v > max) max = v;
+    }
+    return [min, max];
+  }
+
   /* Decalages [dr, dc] du disque de rayon V : dr^2 + dc^2 <= V^2. */
   function diskOffsets(problem) {
     var V = problem.V, C = problem.C;
@@ -264,6 +275,7 @@
     parseProblem: parseProblem,
     simulate: simulate,
     windAt: windAt,
+    windRange: windRange,
     diskOffsets: diskOffsets,
     forEachCovered: forEachCovered
   };
