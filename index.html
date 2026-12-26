@@ -3,58 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Loon - visualiseur de solutions (Hash Code 2015)</title>
+  <title data-t="title">Loon - visualiseur de solutions (Hash Code 2015)</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <script src="js/i18n.js"></script>
 </head>
 <body>
   <header>
-    <h1>Loon <span>visualiseur de solutions, finale du Hash Code 2015</span></h1>
+    <nav class="top">
+      <a href="https://yoann-dufresne.github.io/hashcode-visualiseurs/" data-t="nav.all">Tous les sujets Hash Code</a>
+      <div class="langs" role="group" aria-label="Langue" data-t-label="nav.lang">
+        <button type="button" lang="fr">Fran&ccedil;ais</button>
+        <button type="button" lang="en">English</button>
+      </div>
+    </nav>
+    <h1>Loon <span data-t="subtitle">visualiseur de solutions, finale du Hash Code 2015</span></h1>
     <div class="loaders">
       <label class="drop" id="drop-problem">
-        <strong>Fichier d'entr&eacute;e</strong>
+        <strong data-t="file.problem">Fichier d'entr&eacute;e</strong>
         <span id="name-problem">changer : choisir ou d&eacute;poser</span>
         <input type="file" id="file-problem">
       </label>
       <label class="drop" id="drop-solution">
-        <strong>Fichier de solution</strong>
+        <strong data-t="file.solution">Fichier de solution</strong>
         <span id="name-solution">choisir ou d&eacute;poser</span>
         <input type="file" id="file-solution">
       </label>
-      <button type="button" id="load-official">Instance officielle 2015</button>
-      <button type="button" id="load-example">Petite d&eacute;monstration</button>
+      <button type="button" id="load-official" data-t="load.official">Instance officielle 2015</button>
+      <button type="button" id="load-example" data-t="load.example">Petite d&eacute;monstration</button>
     </div>
-    <p class="downloads">T&eacute;l&eacute;charger :
-      <a id="dl-problem" href="data/final_round.in" download="final_round.in">fichier d'entr&eacute;e officiel</a> (811 Ko),
+    <p class="downloads" data-lang="fr" lang="fr">T&eacute;l&eacute;charger :
+      <a class="dl-problem" href="data/final_round.in" download="final_round.in">fichier d'entr&eacute;e officiel</a> (811 Ko),
       <a href="data/final_round_en.pdf" download="hashcode2015_loon.pdf">&eacute;nonc&eacute; du probl&egrave;me</a> (PDF en anglais, 1 Mo).
       <a href="#guide">Comprendre le probl&egrave;me</a>
+    </p>
+    <p class="downloads" data-lang="en" lang="en">Download:
+      <a class="dl-problem" href="data/final_round.in" download="final_round.in">official input file</a> (811 KB),
+      <a href="data/final_round_en.pdf" download="hashcode2015_loon.pdf">problem statement</a> (PDF, 1 MB).
+      <a href="#guide">Understand the problem</a>
     </p>
     <p id="message" role="alert" hidden></p>
   </header>
 
   <main id="viewer" hidden>
     <div class="controls">
-      <button type="button" id="first" title="D&eacute;but (Origine)">&#9198;&#xFE0E;</button>
-      <button type="button" id="prev" title="Tour pr&eacute;c&eacute;dent (fl&egrave;che gauche)">&#9664;&#xFE0E;</button>
-      <button type="button" id="play" title="Lecture ou pause (espace)">Lecture</button>
-      <button type="button" id="next" title="Tour suivant (fl&egrave;che droite)">&#9654;&#xFE0E;</button>
-      <button type="button" id="last" title="Fin (Fin)">&#9197;&#xFE0E;</button>
-      <input type="range" id="slider" min="0" value="0" aria-label="Tour">
+      <button type="button" id="first" data-t-title="time.first" title="D&eacute;but (Origine)">&#9198;&#xFE0E;</button>
+      <button type="button" id="prev" data-t-title="time.prev" title="Tour pr&eacute;c&eacute;dent (fl&egrave;che gauche)">&#9664;&#xFE0E;</button>
+      <button type="button" id="play" data-t-title="time.playpause" title="Lecture ou pause (espace)">Lecture</button>
+      <button type="button" id="next" data-t-title="time.next" title="Tour suivant (fl&egrave;che droite)">&#9654;&#xFE0E;</button>
+      <button type="button" id="last" data-t-title="time.last" title="Fin (Fin)">&#9197;&#xFE0E;</button>
+      <input type="range" id="slider" min="0" value="0" aria-label="Tour" data-t-label="time.slider">
       <output id="turn"></output>
-      <label>Vitesse
+      <label><span data-t="speed">Vitesse</span>
         <select id="speed">
-          <option value="2">2 tours/s</option>
-          <option value="8" selected>8 tours/s</option>
-          <option value="25">25 tours/s</option>
-          <option value="60">60 tours/s</option>
+          <option value="2" data-t="speed.rate" data-n="2">2 tours/s</option>
+          <option value="8" selected data-t="speed.rate" data-n="8">8 tours/s</option>
+          <option value="25" data-t="speed.rate" data-n="25">25 tours/s</option>
+          <option value="60" data-t="speed.rate" data-n="60">60 tours/s</option>
         </select>
       </label>
-      <label title="Calque des vents (touche V)">Vent
+      <label data-t-title="wind.title" title="Calque des vents (touche V)"><span data-t="wind">Vent</span>
         <select id="wind"></select>
       </label>
-      <label>Zoom
+      <label><span data-t="zoom">Zoom</span>
         <select id="zoom">
-          <option value="1" selected>ajust&eacute;</option>
+          <option value="1" selected data-t="zoom.fit">ajust&eacute;</option>
           <option value="2">x2</option>
           <option value="4">x4</option>
         </select>
@@ -62,40 +75,40 @@
     </div>
 
     <dl class="stats">
-      <div><dt>Cibles couvertes &agrave; ce tour</dt><dd id="covered"></dd></div>
-      <div><dt>Score cumul&eacute;</dt><dd id="score"></dd></div>
-      <div><dt>Score final</dt><dd id="final"></dd></div>
-      <div class="needs-solution"><dt>Ballons en vol / au sol / perdus</dt><dd id="fleet"></dd></div>
-      <div><dt>Verdict</dt><dd id="verdict"></dd></div>
+      <div><dt data-t="stat.covered">Cibles couvertes &agrave; ce tour</dt><dd id="covered"></dd></div>
+      <div><dt data-t="stat.score">Score cumul&eacute;</dt><dd id="score"></dd></div>
+      <div><dt data-t="stat.final">Score final</dt><dd id="final"></dd></div>
+      <div class="needs-solution"><dt data-t="stat.fleet">Ballons en vol / au sol / perdus</dt><dd id="fleet"></dd></div>
+      <div><dt data-t="stat.verdict">Verdict</dt><dd id="verdict"></dd></div>
     </dl>
 
     <p id="wind-legend" hidden>
-      Force du vent, en cases par tour :
+      <span data-t="wind.legend">Force du vent, en cases par tour :</span>
       <span id="wind-min"></span><i class="gradient"></i><span id="wind-max"></span>
       <span id="wind-step"></span>
     </p>
 
-    <div class="map"><canvas id="map" aria-label="Grille"></canvas></div>
-    <p id="hover">Survoler la grille pour le d&eacute;tail d'une case.</p>
+    <div class="map"><canvas id="map" aria-label="Grille" data-t-label="map.label"></canvas></div>
+    <p id="hover" data-t="map.hover">Survoler la grille pour le d&eacute;tail d'une case.</p>
     <ul class="legend">
-      <li><i class="target"></i>cible non couverte</li>
-      <li><i class="hit"></i>cible couverte</li>
-      <li><i class="area"></i>zone couverte hors cible</li>
-      <li><i class="start"></i>d&eacute;part</li>
+      <li><i class="target"></i><span data-t="legend.target">cible non couverte</span></li>
+      <li><i class="hit"></i><span data-t="legend.hit">cible couverte</span></li>
+      <li><i class="area"></i><span data-t="legend.area">zone couverte hors cible</span></li>
+      <li><i class="start"></i><span data-t="legend.start">d&eacute;part</span></li>
       <li id="altitudes" class="needs-solution"></li>
     </ul>
 
     <div class="panels">
       <section>
-        <h2>Probl&egrave;mes</h2>
+        <h2 data-t="issues.title">Probl&egrave;mes</h2>
         <p id="issue-summary"></p>
         <ol id="issues"></ol>
       </section>
       <section class="needs-solution">
-        <h2>Ballons</h2>
+        <h2 data-t="balloons.title">Ballons</h2>
         <div class="table">
           <table>
-            <thead><tr><th>Ballon</th><th>Altitude</th><th>Case [r, c]</th><th>&Eacute;tat</th></tr></thead>
+            <thead><tr><th data-t="balloons.balloon">Ballon</th><th data-t="balloons.altitude">Altitude</th><th data-t="balloons.cell">Case [r, c]</th><th data-t="balloons.status">&Eacute;tat</th></tr></thead>
             <tbody id="balloons"></tbody>
           </table>
         </div>
@@ -104,6 +117,7 @@
   </main>
 
   <article id="guide">
+    <div data-lang="fr" lang="fr">
     <h2>Comprendre le probl&egrave;me</h2>
     <p>En 2015, la finale du Google Hash Code s'inspirait du projet Loon : des ballons stratosph&eacute;riques qui apportent Internet. Un ballon ne se dirige pas. Il peut seulement monter ou descendre, et le vent, diff&eacute;rent &agrave; chaque altitude, l'emporte.</p>
     <ul>
@@ -120,6 +134,25 @@
       <li>D&eacute;poser la solution sur cette page : les ballons apparaissent, avec le score et les erreurs &eacute;ventuelles. Rien n'est envoy&eacute; sur Internet.</li>
     </ol>
     <p><small>&Eacute;nonc&eacute; et fichier d'entr&eacute;e : Google, <a href="https://github.com/google/coding-competitions-archive">coding-competitions-archive</a>, <a href="data/LICENSE">licence Apache 2.0</a>. Cette page n'est pas un produit de Google.</small></p>
+    </div>
+    <div data-lang="en" lang="en">
+    <h2>Understanding the problem</h2>
+    <p>In 2015, the Google Hash Code final round was inspired by Project Loon: stratospheric balloons providing Internet access. A balloon cannot be steered. It can only go up or down, and the wind, which differs at each altitude, carries it away.</p>
+    <ul>
+      <li>The Earth is a grid. Leaving on the right brings you back on the left; leaving through the top or the bottom loses the balloon.</li>
+      <li>All balloons start on the ground, in the same cell. On each turn, each one goes up one altitude, goes down one or stays, then the wind moves it. Once launched, it never returns to the ground.</li>
+      <li>A flying balloon covers the cells close to it. At the end of each turn, each covered target cell earns one point. The goal is to score as many as possible.</li>
+    </ul>
+    <p>The official data set: a 75 by 300 grid, 8 altitudes, 53 balloons, 400 turns, coverage radius 7.</p>
+    <h2>Try your own solution</h2>
+    <p>A solution is a text file with one line per turn. Each line holds one number per balloon, separated by a space: <code>1</code> (go up), <code>0</code> (stay) or <code>-1</code> (go down). For the official data set: 400 lines of 53 numbers.</p>
+    <ol>
+      <li>Download the input file and the problem statement, which describes both formats in detail.</li>
+      <li>Write a program that reads the former and produces a solution.</li>
+      <li>Drop the solution on this page: the balloons appear, with the score and any mistakes. Nothing is sent over the Internet.</li>
+    </ol>
+    <p><small>Problem statement and input file: Google, <a href="https://github.com/google/coding-competitions-archive">coding-competitions-archive</a>, <a href="data/LICENSE">Apache 2.0 license</a>. This page is not a Google product.</small></p>
+    </div>
   </article>
 
   <script src="js/sim.js"></script>

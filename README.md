@@ -1,8 +1,16 @@
 # Loon : visualiseur de solutions
 
+Français - [English](README.en.md)
+
 Page web statique qui rejoue une solution du problème « Loon », finale du Google Hash Code 2015 : des ballons, des vents qui dépendent de l'altitude, des cases cibles à couvrir. Ce n'est pas un solveur.
 
 En ligne : <https://yoann-dufresne.github.io/hashcode-loon/>
+
+Les autres sujets du Hash Code : <https://yoann-dufresne.github.io/hashcode-visualiseurs/>
+
+## Langues
+
+La page est en français et en anglais ; les boutons « Français » et « English » en haut à droite changent de langue sans perdre le tour ni les fichiers chargés. Au premier passage, la page suit la langue du navigateur (français, sinon anglais) ; `?lang=fr` ou `?lang=en` dans l'adresse l'impose. Le choix est retenu et partagé avec les autres visualiseurs du même site.
 
 La page affiche d'emblée l'instance officielle, sans ballon, et propose de la télécharger avec l'énoncé. Les ballons apparaissent quand une solution est chargée.
 
@@ -51,13 +59,14 @@ Dans les réglages du dépôt, rubrique *Pages* : publier la branche `main`, dos
 
 ```
 index.html, style.css
+js/i18n.js     textes en français et en anglais, choix de la langue
 js/sim.js      lecture des fichiers et simulation
 js/app.js      interface et dessin
 js/example.js  copie des fichiers d'exemple
 js/official.js copie de data/final_round.in
 data/          énoncé et instance officiels de Google, leur licence
 examples/      exemple valide (un ballon s'y perd) et exemple invalide
-tests/         tests de la simulation
+tests/         tests de la simulation et des textes
 ```
 
 Tests (Node 18 ou plus) : `node --test`

@@ -116,3 +116,39 @@ test('force du vent : minimum et maximum de toutes les altitudes', () => {
   const p = Sim.parseProblem('1 2 2\n0 1 1 1\n0 0\n3 4 0 1\n0 0 -6 8\n');
   assert.deepStrictEqual(Sim.windRange(p), [0, 10]);
 });
+
+test('les deux langues ont les memes textes, avec les memes variables', () => {
+  const { fr, en } = require('../js/i18n.js').texts;
+  assert.deepStrictEqual(Object.keys(en).sort(), Object.keys(fr).sort());
+  const vars = (s) => Array.from(new Set(s.match(/\{\w+\}/g))).sort();
+  for (const key of Object.keys(fr)) assert.deepStrictEqual(vars(en[key]), vars(fr[key]), key);
+});
+
+test('chaque cle utilisee par la page et la simulation existe', () => {
+  const { fr } = require('../js/i18n.js').texts;
+  const read = (name) => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
+  const used = [
+    ...read('index.html').matchAll(/data-t(?:-title|-label)?="([^"]+)"/g),
+    ...read('js/app.js').matchAll(/\bsay\('([a-z]+\.[a-z.]*[a-z])'/g),
+    ...read('js/sim.js').matchAll(/'((?:in|out|what)\.[a-z.]+)'/g)
+  ].map((m) => m[1]);
+  assert.ok(used.length > 80);
+  for (const key of used) assert.ok(Object.hasOwn(fr, key), key);
+});
+
+test('messages traduits en anglais', () => {
+  const I18n = require('../js/i18n.js');
+  const [issue] = Sim.simulate(problem(), '-1\n0\n0\n0\n').issues;
+  assert.match(issue.message, /non lanc/);
+  assert.match(I18n.t(issue.code, issue.args, 'en'), /has not been launched/);
+  const thrown = (text) => { try { Sim.parseProblem(text); } catch (e) { return e; } };
+  const cases = [
+    ['3 6 1\n1 1 1 1\n', 'unexpected end of file (expected start cell).'],
+    ['3 6 1\n1 1 1 1\n1 9\n', 'start c = 9 is outside [0, 5].'],
+    ['1 1 1\n0 0 1 1\n0 0\n', 'unexpected end of file (expected winds, altitude 1, row 0).']
+  ];
+  for (const [text, expected] of cases) {
+    const e = thrown(text);
+    assert.strictEqual(I18n.t(e.code, e.args, 'en'), expected);
+  }
+});

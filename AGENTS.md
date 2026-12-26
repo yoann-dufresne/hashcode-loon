@@ -8,6 +8,7 @@ Les règles communes à tous les projets sont dans `/etc/agents/REGLES.md` ; cha
 
 - Page : `index.html` à la racine, chemins relatifs.
 - `js/sim.js` : lecture des fichiers et simulation (sans DOM) ; `js/app.js` : interface. Scripts classiques, sans modules, pour que la page marche aussi ouverte en `file://`.
+- Page et documentation en français et en anglais : tout texte affiché va dans `js/i18n.js` (les deux langues) ou dans deux blocs `data-lang` de `index.html` ; `README.md` et `README.en.md` se modifient ensemble.
 - `js/example.js` est la copie de `examples/exemple.in` et `exemple.out` (un test le vérifie).
 - Tests (Node 18 ou plus) : `node --test`. Sans Node sur la machine : `docker run --rm -v "$PWD":/app:ro -w /app node:22-alpine node --test`.
 

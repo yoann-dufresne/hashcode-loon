@@ -4,6 +4,10 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html[lang="fr"] [data-lang="en"], html[lang="en"] [data-lang="fr"] { display: none !important; }
+.top { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
+.langs button { margin-left: .25rem; font-size: .85rem; }
+.langs button[aria-pressed="true"] { border-color: #2f6fdb; font-weight: 600; }
 body { margin: 0; padding: 1rem; font: 15px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
 h1 { margin: 0 0 .75rem; font-size: 1.4rem; }
 h1 span { font-weight: 400; font-size: 1rem; color: var(--muted); }

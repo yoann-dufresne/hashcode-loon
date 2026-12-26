@@ -3,9 +3,9 @@
  * Aucun acces au DOM : ce fichier sert a la page et aux tests (Node).
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.LoonSim = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./i18n.js'));
+  else root.LoonSim = factory(root.LoonI18n);
+})(typeof self !== 'undefined' ? self : this, function (I18n) {
   'use strict';
 
   /* Garde-fous memoire du navigateur (pas des regles du probleme). */
@@ -28,26 +28,36 @@
     var lines = splitLines(text);
     var pos = 0;
 
-    function fail(msg) {
-      throw new Error("Fichier d'entr\u00e9e, ligne " + pos + ' : ' + msg);
+    // Message en francais ; code et args permettent de le traduire.
+    function fail(code, args) {
+      var error = new Error(I18n.t('in.line', { line: pos, message: I18n.t(code, args, 'fr') }, 'fr'));
+      error.code = code;
+      error.args = args;
+      error.line = pos;
+      throw error;
     }
 
-    function ints(count, what) {
+    function ints(count, what, args) {
       var line = lines[pos];
       pos++;
-      if (line === undefined) fail('fin de fichier inattendue (' + what + ' attendu).');
+      if (line === undefined) fail('in.end', Object.assign({ what: what }, args));
       var t = tokens(line);
       if (t.length !== count) {
-        fail(count + ' entiers attendus (' + what + '), ' + t.length + ' trouv\u00e9s.');
+        fail('in.count', Object.assign({ expected: count, what: what, found: t.length }, args));
       }
       return t.map(function (s) {
-        if (!/^-?\d+$/.test(s)) fail('"' + s.slice(0, 20) + '" n\'est pas un entier.');
+        if (!/^-?\d+$/.test(s)) fail('in.int', { value: s.slice(0, 20) });
         return Number(s);
       });
     }
 
+    // name : lettre de l'enonce, ou cle d'un texte.
     function range(v, min, max, name) {
-      if (v < min || v > max) fail(name + ' = ' + v + ' hors de [' + min + ', ' + max + '].');
+      if (v < min || v > max) {
+        var args = { value: v, min: min, max: max };
+        args[name.indexOf('what.') === 0 ? 'what' : 'name'] = name;
+        fail(args.what ? 'in.range.what' : 'in.range', args);
+      }
       return v;
     }
 
@@ -55,26 +65,26 @@
     var R = range(h[0], 1, 1e6, 'R');
     var C = range(h[1], 1, 1e6, 'C');
     var A = range(h[2], 1, 1000, 'A');
-    if (R * C * A > MAX_WIND_CELLS) fail('grille trop grande pour le navigateur (R*C*A).');
+    if (R * C * A > MAX_WIND_CELLS) fail('in.grid');
 
     var p = ints(4, 'L V B T');
     var L = range(p[0], 0, R * C, 'L');
     var V = range(p[1], 0, 1000, 'V');
     var B = range(p[2], 1, 1e5, 'B');
     var T = range(p[3], 1, 1e5, 'T');
-    if ((T + 1) * B > MAX_STATES) fail('trop de ballons et de tours pour le navigateur.');
+    if ((T + 1) * B > MAX_STATES) fail('in.states');
 
-    var s = ints(2, 'case de d\u00e9part');
-    var start = [range(s[0], 0, R - 1, 'r de d\u00e9part'), range(s[1], 0, C - 1, 'c de d\u00e9part')];
+    var s = ints(2, 'what.start');
+    var start = [range(s[0], 0, R - 1, 'what.startr'), range(s[1], 0, C - 1, 'what.startc')];
 
     var targets = [];
     var seen = new Set();
     for (var i = 0; i < L; i++) {
-      var t = ints(2, 'case cible');
-      range(t[0], 0, R - 1, 'ligne de la cible');
-      range(t[1], 0, C - 1, 'colonne de la cible');
+      var t = ints(2, 'what.target');
+      range(t[0], 0, R - 1, 'what.row');
+      range(t[1], 0, C - 1, 'what.col');
       var key = t[0] * C + t[1];
-      if (seen.has(key)) fail('case cible en double.');
+      if (seen.has(key)) fail('in.duplicate');
       seen.add(key);
       targets.push(t);
     }
@@ -84,12 +94,12 @@
     var w = 0;
     for (var a = 1; a <= A; a++) {
       for (var r = 0; r < R; r++) {
-        var row = ints(2 * C, 'vents, altitude ' + a + ', rang\u00e9e ' + r);
-        for (var k = 0; k < row.length; k++) wind[w++] = range(row[k], -100, 100, 'vent');
+        var row = ints(2 * C, 'what.winds', { a: a, r: r });
+        for (var k = 0; k < row.length; k++) wind[w++] = range(row[k], -100, 100, 'what.wind');
       }
     }
     while (pos < lines.length) {
-      if (lines[pos].trim() !== '') { pos++; fail('contenu en trop apr\u00e8s les vents.'); }
+      if (lines[pos].trim() !== '') { pos++; fail('in.extra'); }
       pos++;
     }
 
@@ -148,10 +158,13 @@
     var issues = [];
     var counts = { error: 0, warning: 0 };
 
-    function report(severity, turn, balloon, message) {
+    function report(severity, turn, balloon, code, args) {
       counts[severity]++;
       if (issues.length < MAX_ISSUES) {
-        issues.push({ severity: severity, turn: turn, balloon: balloon, message: message });
+        issues.push({
+          severity: severity, turn: turn, balloon: balloon,
+          code: code, args: args, message: I18n.t(code, args, 'fr')
+        });
       }
     }
 
@@ -179,18 +192,15 @@
       var parts = [];
       if (line === undefined) {
         if (turn === lines.length + 1) {
-          report('error', turn, null, 'Fichier trop court : ' + lines.length +
-            ' ligne(s) au lieu de ' + T + '.');
+          report('error', turn, null, 'out.short', { lines: lines.length, T: T });
         }
       } else {
         parts = tokens(line);
         if (parts.length !== B) {
-          report('error', turn, Math.min(parts.length, B),
-            'Ligne mal form\u00e9e : ' + parts.length + ' valeur(s) au lieu de ' + B + '.');
+          report('error', turn, Math.min(parts.length, B), 'out.count', { found: parts.length, B: B });
         } else if (!spacing && line !== parts.join(' ')) {
           spacing = true;
-          report('warning', turn, null,
-            'Espaces en trop ou tabulations (l\'\u00e9nonc\u00e9 demande une seule espace).');
+          report('warning', turn, null, 'out.spacing');
         }
       }
 
@@ -207,18 +217,16 @@
         if (s !== undefined) {
           if (s === '-1' || s === '0' || s === '1') d = Number(s);
           else {
-            report('error', turn, b, 'Ligne mal form\u00e9e : "' + s.slice(0, 20) +
-              '" n\'est pas -1, 0 ou 1.');
+            report('error', turn, b, 'out.value', { value: s.slice(0, 20) });
           }
         }
 
         var next = a + d;
         if (a === 0 && next < 0) {
-          report('error', turn, b, 'Altitude hors limites : descente d\'un ballon non lanc\u00e9.');
+          report('error', turn, b, 'out.grounded');
           next = a;
         } else if (a > 0 && (next < 1 || next > A)) {
-          report('error', turn, b, 'Altitude hors limites : ' + next +
-            ' demand\u00e9e, permis de 1 \u00e0 ' + A + '.');
+          report('error', turn, b, 'out.altitude', { next: next, A: A });
           next = a;
         }
         alt[cur] = next;
@@ -229,8 +237,7 @@
           var nr = r + problem.wind[w];
           if (nr < 0 || nr >= R) {
             lostAt[b] = turn;
-            report('warning', turn, b, 'Ballon perdu : sorti de la grille par le ' +
-              (nr < 0 ? 'haut' : 'bas') + ' depuis la case [' + r + ', ' + c + '].');
+            report('warning', turn, b, nr < 0 ? 'out.lost.top' : 'out.lost.bottom', { r: r, c: c });
           } else {
             r = nr;
             c = ((c + problem.wind[w + 1]) % C + C) % C;
@@ -256,11 +263,10 @@
 
     for (var n = T; n < lines.length; n++) {
       if (lines[n].trim() !== '') {
-        report('error', n + 1, null, 'Fichier trop long : ' + lines.length +
-          ' lignes au lieu de ' + T + '.');
+        report('error', n + 1, null, 'out.long', { lines: lines.length, T: T });
         break;
       }
-      if (n === T) report('warning', n + 1, null, 'Ligne(s) vide(s) en fin de fichier.');
+      if (n === T) report('warning', n + 1, null, 'out.blank');
     }
 
     return {

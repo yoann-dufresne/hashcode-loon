@@ -3,6 +3,7 @@
   'use strict';
 
   var Sim = window.LoonSim;
+  var I18n = window.LoonI18n, say = I18n.t;
   var $ = function (id) { return document.getElementById(id); };
 
   var COLORS = {
@@ -13,6 +14,8 @@
   var state = {
     problem: null, solutionText: null, result: null,
     turn: 0, playing: false, selected: null, lastFrame: 0, cell: 0, hover: null,
+    // Textes affiches, gardes sous forme de cle pour pouvoir changer de langue.
+    problemName: { key: 'file.change' }, solutionName: { key: 'file.choose' }, message: null,
     wind: 0,          // altitude du calque des vents, 0 : masque
     windRange: null,
     windLayer: null   // image du calque, redessinee seulement si elle change
@@ -24,34 +27,48 @@
     return 'hsl(' + hue + ', 65%, 38%)';
   }
 
-  function showMessage(text) {
-    $('message').textContent = text || '';
+  function showTexts() {
+    var p = state.problemName, s = state.solutionName, m = state.message;
+    $('name-problem').textContent = say(p.key, p);
+    $('name-solution').textContent = say(s.key, s);
+    var text = !m ? '' : !m.code ? (m.key ? say(m.key, m) : m.message)
+      : say('in.line', { line: m.line, message: say(m.code, m.args) });
+    $('message').textContent = text;
     $('message').hidden = !text;
+    $('play').textContent = say(state.playing ? 'time.pause' : 'time.play');
+  }
+
+  // message : rien, une erreur, ou { key, ... }.
+  function showMessage(message) {
+    state.message = message || null;
+    showTexts();
   }
 
   /* --- Chargement --- */
 
-  function setProblem(text, name) {
+  function setProblem(text, name, key) {
     var problem;
     try {
       problem = Sim.parseProblem(text);
     } catch (e) {
       // On ne garde pas l'affichage d'un probleme different de celui demande.
       state.problem = null;
-      $('name-problem').textContent = name + ' (refus\u00e9)';
+      state.problemName = { key: 'file.refused', name: name };
       refresh();
-      showMessage(e.message);
+      showMessage(e);
       return;
     }
     state.problem = problem;
-    $('name-problem').textContent = name;
-    showMessage('');
+    // Sans cle, le nom du fichier est affiche tel quel.
+    state.problemName = { key: key || 'file.name', name: name };
+    showMessage(null);
     refresh();
   }
 
   function setSolution(text, name) {
     state.solutionText = text;
-    $('name-solution').textContent = name;
+    state.solutionName = { key: 'file.name', name: name };
+    showTexts();
     refresh();
   }
 
@@ -103,7 +120,7 @@
         (l.kind === 'problem' ? setProblem : setSolution)(l.text, l.name);
       });
     }).catch(function (e) {
-      showMessage('Lecture impossible : ' + e.message);
+      showMessage({ key: 'file.unreadable', message: e.message });
     });
   }
 
@@ -132,13 +149,14 @@
 
   function loadOfficial() {
     state.solutionText = null;
-    $('name-solution').textContent = 'choisir ou d\u00e9poser';
-    setProblem(window.LOON_OFFICIAL, 'final_round.in (officiel)');
+    state.solutionName = { key: 'file.choose' };
+    setProblem(window.LOON_OFFICIAL, 'final_round.in', 'file.official');
   }
 
   $('load-official').addEventListener('click', loadOfficial);
   // Le lien direct ne telecharge pas en file:// : on passe par une copie en memoire.
-  $('dl-problem').href = URL.createObjectURL(new Blob([window.LOON_OFFICIAL], { type: 'text/plain' }));
+  var copy = URL.createObjectURL(new Blob([window.LOON_OFFICIAL], { type: 'text/plain' }));
+  document.querySelectorAll('.dl-problem').forEach(function (a) { a.href = copy; });
 
   $('load-example').addEventListener('click', function () {
     state.solutionText = null;
@@ -181,15 +199,14 @@
     list.textContent = '';
     var summary;
     if (state.solutionText === null) {
-      summary = 'Aucune solution charg\u00e9e.';
+      summary = say('issues.nosolution');
     } else if (!res.errorCount && !res.warningCount) {
-      summary = 'Aucun probl\u00e8me.';
+      summary = say('issues.none');
     } else {
-      summary = res.errorCount + ' erreur(s)' + (res.errorCount ? ' (solution refus\u00e9e)' : '') +
-        ', ' + res.warningCount + ' avertissement(s).';
-      if (res.errorCount) summary += ' Les mouvements interdits sont ignor\u00e9s ; les scores sont indicatifs.';
+      summary = say(res.errorCount ? 'issues.refused' : 'issues.count',
+        { errors: res.errorCount, warnings: res.warningCount });
       if (res.errorCount + res.warningCount > res.issues.length) {
-        summary += ' Seuls les ' + res.issues.length + ' premiers sont list\u00e9s.';
+        summary += ' ' + say('issues.cut', { n: res.issues.length });
       }
     }
     $('issue-summary').textContent = summary;
@@ -199,9 +216,8 @@
       li.className = issue.severity;
       var button = document.createElement('button');
       button.type = 'button';
-      var where = 'Tour ' + issue.turn + (issue.balloon === null ? '' : ', ballon ' + issue.balloon);
-      button.textContent = (issue.severity === 'error' ? 'Erreur - ' : 'Avertissement - ') +
-        where + ' : ' + issue.message;
+      button.textContent = say('issues.' + issue.severity + (issue.balloon === null ? '' : '.balloon'),
+        { turn: issue.turn, balloon: issue.balloon, message: say(issue.code, issue.args) });
       button.addEventListener('click', function () {
         stop();
         if (issue.balloon !== null && issue.balloon < state.problem.B) state.selected = issue.balloon;
@@ -214,7 +230,7 @@
 
   function buildAltitudeLegend() {
     var el = $('altitudes');
-    el.textContent = 'altitude des ballons :';
+    el.textContent = say('legend.altitude');
     var A = state.problem.A;
     for (var a = 1; a <= Math.min(A, 12); a++) {
       var s = document.createElement('span');
@@ -234,14 +250,19 @@
     return 'hsl(' + Math.round(240 * (1 - t)) + ', 85%, 42%)';
   }
 
-  function buildWindControls() {
-    var p = state.problem, select = $('wind');
-    if (state.wind > p.A) state.wind = 0;
+  function buildWindOptions() {
+    var select = $('wind');
     select.textContent = '';
-    for (var a = 0; a <= p.A; a++) {
-      select.add(new Option(a === 0 ? 'masqu\u00e9' : 'altitude ' + a, a));
+    for (var a = 0; a <= state.problem.A; a++) {
+      select.add(new Option(a === 0 ? say('wind.hidden') : say('wind.altitude', { a: a }), a));
     }
     select.value = state.wind;
+  }
+
+  function buildWindControls() {
+    var p = state.problem;
+    if (state.wind > p.A) state.wind = 0;
+    buildWindOptions();
     state.windRange = Sim.windRange(p);
     state.windLayer = null;
     $('wind-min').textContent = state.windRange[0].toFixed(1);
@@ -298,8 +319,7 @@
       ctx.stroke(path);
     });
     state.windLayer = layer;
-    $('wind-step').textContent = step === 1 ? '(une fl\u00e8che par case)' :
-      '(une fl\u00e8che pour ' + step + ' x ' + step + ' cases, zoomer pour le d\u00e9tail)';
+    $('wind-step').textContent = say(step === 1 ? 'wind.each' : 'wind.block', { n: step });
   }
 
   function setWind(altitude) {
@@ -442,7 +462,7 @@
     var fleet = drawMap();
 
     $('slider').value = turn;
-    $('turn').textContent = 'Tour ' + turn + ' / ' + p.T;
+    $('turn').textContent = say('time.now', { turn: turn, total: p.T });
     $('covered').textContent = res.turnScore[turn] + ' / ' + p.L;
     $('score').textContent = res.total[turn];
     $('final').textContent = res.total[p.T];
@@ -450,10 +470,10 @@
       (p.B - fleet.flying - fleet.grounded);
     var verdict = $('verdict');
     if (state.solutionText === null) {
-      verdict.textContent = 'sans solution';
+      verdict.textContent = say('verdict.none');
       verdict.className = '';
     } else {
-      verdict.textContent = res.errorCount ? 'invalide' : 'valide';
+      verdict.textContent = say(res.errorCount ? 'verdict.invalid' : 'verdict.valid');
       verdict.className = res.errorCount ? 'invalid' : 'valid';
     }
 
@@ -465,8 +485,7 @@
       tr.className = (status === 'lost' ? 'lost ' : '') + (state.selected === b ? 'selected' : '');
       tr.cells[1].textContent = status === 'lost' ? '-' : res.alt[i];
       tr.cells[2].textContent = status === 'lost' ? '-' : '[' + res.row[i] + ', ' + res.col[i] + ']';
-      tr.cells[3].textContent = status === 'lost' ? 'perdu au tour ' + res.lostAt[b]
-        : status === 'ground' ? 'au sol' : 'en vol';
+      tr.cells[3].textContent = say('balloons.' + status, { turn: res.lostAt[b] });
     }
     describeHover();
   }
@@ -476,8 +495,8 @@
   function describeHover() {
     var h = state.hover, p = state.problem;
     if (!h || h.r >= p.R || h.c >= p.C) return;
-    var parts = ['Case [' + h.r + ', ' + h.c + ']'];
-    if (p.targets.some(function (t) { return t[0] === h.r && t[1] === h.c; })) parts.push('cible');
+    var parts = [say('hover.cell', h)];
+    if (p.targets.some(function (t) { return t[0] === h.r && t[1] === h.c; })) parts.push(say('hover.target'));
     var here = [];
     for (var b = 0; b < p.B; b++) {
       var i = state.turn * p.B + b;
@@ -485,13 +504,13 @@
         here.push(b + ' (alt. ' + state.result.alt[i] + ')');
       }
     }
-    if (here.length) parts.push('ballon(s) ' + here.join(', '));
+    if (here.length) parts.push(say('hover.balloons', { list: here.join(', ') }));
     var winds = [];
     for (var a = 1; a <= Math.min(p.A, 12); a++) {
       var w = Sim.windAt(p, a, h.r, h.c);
       winds.push(a + ':(' + w[0] + ', ' + w[1] + ')');
     }
-    parts.push('vents (rang\u00e9e, colonne) par altitude ' + winds.join(' '));
+    parts.push(say('hover.winds', { list: winds.join(' ') }));
     $('hover').textContent = parts.join(' - ');
   }
 
@@ -529,7 +548,7 @@
 
   function stop() {
     state.playing = false;
-    $('play').textContent = 'Lecture';
+    $('play').textContent = say('time.play');
   }
 
   function frame(now) {
@@ -548,7 +567,7 @@
     if (state.turn >= state.problem.T) goTo(0);
     state.playing = true;
     state.lastFrame = performance.now();
-    $('play').textContent = 'Pause';
+    $('play').textContent = say('time.pause');
     requestAnimationFrame(frame);
   }
 
@@ -576,5 +595,27 @@
     if (actions[e.key]) { e.preventDefault(); actions[e.key](); }
   });
 
+  /* --- Langue --- */
+
+  // Retraduit la page sans toucher au tour, au ballon suivi ni a la lecture.
+  function translate() {
+    I18n.apply();
+    showTexts();
+    document.querySelectorAll('.langs button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.lang === I18n.lang));
+    });
+    if (!state.problem) return;
+    buildIssues();
+    buildAltitudeLegend();
+    buildWindOptions();
+    state.windLayer = null; // la legende du calque est refaite avec lui
+    render();
+  }
+
+  document.querySelectorAll('.langs button').forEach(function (b) {
+    b.addEventListener('click', function () { I18n.set(b.lang); translate(); });
+  });
+
+  translate();
   loadOfficial();
 })();
